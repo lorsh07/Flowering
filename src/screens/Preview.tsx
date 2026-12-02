@@ -6,6 +6,7 @@ import { Bouquet3D, type Bouquet3DHandle } from "../components/Bouquet3D";
 import { FlowerIcon } from "../components/FlowerIcon";
 import { TopBar } from "../components/ui";
 import { useStore } from "../store";
+import { BOUQUET_MODEL_URL, useModelAvailable } from "../lib/model";
 
 /** SC-03 3D 꽃다발 미리보기 */
 export default function Preview() {
@@ -13,6 +14,10 @@ export default function Preview() {
   const { draft, setWrap, setMessage, setSnapshot, saveDraft } = useStore();
   const viewer = useRef<Bouquet3DHandle>(null);
   const [spin, setSpin] = useState(true);
+  const modelAvailable = useModelAvailable();
+  const [modelFailed, setModelFailed] = useState(false);
+  const [view, setView] = useState<"model" | "mine">("model");
+  const showModel = !!modelAvailable && !modelFailed && view === "model";
   const summary = useMemo(() => (draft ? summarize(draft.selection, draft.wrapId) : null), [draft]);
 
   useEffect(() => {
@@ -41,7 +46,25 @@ export default function Preview() {
       />
 
       <div className="viewer-wrap">
-        <Bouquet3D ref={viewer} className="viewer" selection={draft.selection} wrapId={draft.wrapId} autoRotate={spin} />
+        <Bouquet3D
+          ref={viewer}
+          className="viewer"
+          selection={draft.selection}
+          wrapId={draft.wrapId}
+          modelUrl={showModel ? BOUQUET_MODEL_URL : null}
+          onModelError={() => setModelFailed(true)}
+          autoRotate={spin}
+        />
+        {modelAvailable && !modelFailed && (
+          <div className="view-toggle" role="radiogroup" aria-label="보기 방식">
+            <button role="radio" aria-checked={view === "model"} className={view === "model" ? "on" : ""} onClick={() => setView("model")}>
+              실물 모델
+            </button>
+            <button role="radio" aria-checked={view === "mine"} className={view === "mine" ? "on" : ""} onClick={() => setView("mine")}>
+              내 구성
+            </button>
+          </div>
+        )}
         <span className="viewer-hint">손가락으로 돌려보고, 두 손가락으로 확대해 보세요</span>
         <span className="viewer-size">{summary.size} · {SIZE_LABEL[summary.size]}</span>
       </div>

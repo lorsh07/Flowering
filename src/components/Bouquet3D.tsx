@@ -1,6 +1,6 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { ContactShadows, OrbitControls } from "@react-three/drei";
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, type ReactNode } from "react";
+import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
+import { Component, Suspense, forwardRef, useEffect, useImperativeHandle, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { FLOWER_MAP, WRAP_MAP, type Flower, type Selection } from "../../shared/catalog";
 
@@ -321,6 +321,46 @@ function Wrapping({ radius, top, wrapId }: { radius: number; top: number; wrapId
   );
 }
 
+// ─────────────────────────────────────────────────────────────
+// 외부 3D 모델 (Meshy 등에서 만든 GLB)
+// ─────────────────────────────────────────────────────────────
+
+/** 모델 높이를 맞추고 바닥을 그림자 위치에 맞춘다 */
+function ModelAsset({ url }: { url: string }) {
+  const { scene } = useGLTF(url);
+  const { object, scale, offset } = useMemo(() => {
+    const object = scene.clone(true);
+    object.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    const box = new THREE.Box3().setFromObject(object);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const scale = 1.95 / Math.max(size.y, size.x, size.z, 1e-6);
+    // 가운데 정렬 후 바닥을 y = -1.2 (그림자 위치)에 둔다
+    const offset = new THREE.Vector3(-center.x * scale, -box.min.y * scale - 1.2, -center.z * scale);
+    return { object, scale, offset };
+  }, [scene]);
+  return <primitive object={object} scale={scale} position={offset} />;
+}
+
+class ModelBoundary extends Component<{ fallback: ReactNode; onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(err: unknown) {
+    console.warn("[Bouquet3D] 3D 모델을 불러오지 못해 기본 꽃다발로 대신 보여줍니다.", err);
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 function Scene({ selection, wrapId }: { selection: Selection; wrapId: string }) {
   const { stems, radius, top } = useMemo(() => layout(selection), [selection]);
   const empty = stems.length === 0;
@@ -364,13 +404,17 @@ export interface Bouquet3DHandle {
 interface Props {
   selection: Selection;
   wrapId: string;
+  /** 지정하면 절차적 꽃다발 대신 이 GLB 모델을 보여준다 */
+  modelUrl?: string | null;
+  /** 모델 로딩 실패 시 호출 */
+  onModelError?: () => void;
   autoRotate?: boolean;
   interactive?: boolean;
   className?: string;
 }
 
 export const Bouquet3D = forwardRef<Bouquet3DHandle, Props>(function Bouquet3D(
-  { selection, wrapId, autoRotate = false, interactive = true, className },
+  { selection, wrapId, modelUrl, onModelError, autoRotate = false, interactive = true, className },
   ref,
 ) {
   const glRef = useRef<{ gl: THREE.WebGLRenderer; render: () => void } | null>(null);
@@ -417,7 +461,15 @@ export const Bouquet3D = forwardRef<Bouquet3DHandle, Props>(function Bouquet3D(
         <ambientLight intensity={0.25} />
         <directionalLight position={[2.5, 4, 3]} intensity={1.25} castShadow shadow-mapSize={[1024, 1024]} />
         <directionalLight position={[-3, 1.5, -2]} intensity={0.45} color="#FFE3EA" />
-        <Scene selection={selection} wrapId={wrapId} />
+        {modelUrl ? (
+          <ModelBoundary key={modelUrl} fallback={<Scene selection={selection} wrapId={wrapId} />} onError={() => onModelError?.()}>
+            <Suspense fallback={null}>
+              <ModelAsset url={modelUrl} />
+            </Suspense>
+          </ModelBoundary>
+        ) : (
+          <Scene selection={selection} wrapId={wrapId} />
+        )}
         <ContactShadows position={[0, -1.2, 0]} opacity={0.28} scale={4} blur={2.6} far={2} />
         <OrbitControls
           enabled={interactive}
