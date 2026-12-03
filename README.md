@@ -75,6 +75,20 @@ npm start
 npm test
 ```
 
+## 배포 (Render)
+
+저장소 루트의 `render.yaml`에 Render 배포 설정이 들어 있습니다. 서버 하나가 화면과 AI 코칭 API(`/api`)를 함께 제공합니다.
+
+1. [render.com](https://render.com)에 GitHub 계정으로 로그인합니다.
+2. **New → Blueprint**에서 이 저장소를 고르면, `render.yaml`대로 웹 서비스 `flowering`이 만들어집니다(무료 플랜, `main` 브랜치에 푸시할 때마다 자동 배포).
+3. 처음 만들 때 나오는 `ANTHROPIC_API_KEY` 칸에 Claude API 키를 넣습니다. 비워 두면 기본(규칙 기반) 코칭으로 동작하고, 나중에 서비스의 **Environment**에서 넣어도 됩니다.
+4. 배포가 끝나면 `https://flowering-xxxx.onrender.com` 같은 주소가 나옵니다.
+
+- 빌드: `npm ci --include=dev && npm run build` / 시작: `npm start` / 상태 확인: `/api/health`
+- 서버가 3D 모델·JS·CSS를 gzip으로 압축해 보냅니다(수국 모델 약 10MB → 약 3.7MB).
+- 무료 플랜은 15분 동안 접속이 없으면 서버가 잠들어서, 다음 첫 접속이 30초~1분쯤 느릴 수 있습니다.
+- API 키는 저장소에 넣지 말고 Render 대시보드에서만 입력하세요.
+
 ## 구조
 
 ```
