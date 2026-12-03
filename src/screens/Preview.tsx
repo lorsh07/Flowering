@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useProgress } from "@react-three/drei";
 import { WRAPS } from "../../shared/catalog";
 import { SIZE_LABEL, summarize, won } from "../../shared/bouquet";
 import { Bouquet3D, type Bouquet3DHandle } from "../components/Bouquet3D";
 import { FlowerIcon } from "../components/FlowerIcon";
 import { TopBar } from "../components/ui";
 import { useStore } from "../store";
-import { BOUQUET_MODEL_URL, useModelAvailable } from "../lib/model";
+import { ARRANGEMENT_MODELS } from "../lib/model";
 
 /** SC-03 3D 꽃다발 미리보기 */
 export default function Preview() {
@@ -14,10 +15,10 @@ export default function Preview() {
   const { draft, setWrap, setMessage, setSnapshot, saveDraft } = useStore();
   const viewer = useRef<Bouquet3DHandle>(null);
   const [spin, setSpin] = useState(true);
-  const modelAvailable = useModelAvailable();
+  const [modelId, setModelId] = useState(ARRANGEMENT_MODELS[0].id);
   const [modelFailed, setModelFailed] = useState(false);
-  const [view, setView] = useState<"model" | "mine">("model");
-  const showModel = !!modelAvailable && !modelFailed && view === "model";
+  const { active: loading, progress } = useProgress();
+  const model = ARRANGEMENT_MODELS.find((m) => m.id === modelId) ?? ARRANGEMENT_MODELS[0];
   const summary = useMemo(() => (draft ? summarize(draft.selection, draft.wrapId) : null), [draft]);
 
   useEffect(() => {
@@ -51,20 +52,20 @@ export default function Preview() {
           className="viewer"
           selection={draft.selection}
           wrapId={draft.wrapId}
-          modelUrl={showModel ? BOUQUET_MODEL_URL : null}
+          modelUrl={modelFailed ? null : model.url}
           onModelError={() => setModelFailed(true)}
           autoRotate={spin}
         />
-        {modelAvailable && !modelFailed && (
-          <div className="view-toggle" role="radiogroup" aria-label="보기 방식">
-            <button role="radio" aria-checked={view === "model"} className={view === "model" ? "on" : ""} onClick={() => setView("model")}>
-              실물 모델
-            </button>
-            <button role="radio" aria-checked={view === "mine"} className={view === "mine" ? "on" : ""} onClick={() => setView("mine")}>
-              내 구성
-            </button>
+        {!modelFailed && (
+          <div className="view-toggle" role="radiogroup" aria-label="디자인">
+            {ARRANGEMENT_MODELS.map((m) => (
+              <button key={m.id} role="radio" aria-checked={m.id === modelId} className={m.id === modelId ? "on" : ""} onClick={() => setModelId(m.id)}>
+                {m.name}
+              </button>
+            ))}
           </div>
         )}
+        {loading && <span className="viewer-loading">3D 모델 불러오는 중… {Math.round(progress)}%</span>}
         <span className="viewer-hint">손가락으로 돌려보고, 두 손가락으로 확대해 보세요</span>
         <span className="viewer-size">{summary.size} · {SIZE_LABEL[summary.size]}</span>
       </div>

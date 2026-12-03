@@ -234,6 +234,8 @@ function Lighting() {
 // 외부 3D 모델 (Meshy 등에서 만든 GLB)
 // ─────────────────────────────────────────────────────────────
 
+const MODEL_FLOOR = -0.66;
+
 /** 모델 높이를 맞추고 바닥을 그림자 위치에 맞춘다 */
 function ModelAsset({ url }: { url: string }) {
   const { scene } = useGLTF(url);
@@ -248,9 +250,9 @@ function ModelAsset({ url }: { url: string }) {
     const box = new THREE.Box3().setFromObject(object);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    const scale = 1.95 / Math.max(size.y, size.x, size.z, 1e-6);
-    // 가운데 정렬 후 바닥을 y = -1.2 (그림자 위치)에 둔다
-    const offset = new THREE.Vector3(-center.x * scale, -box.min.y * scale - 1.2, -center.z * scale);
+    const scale = 1.5 / Math.max(size.y, size.x, size.z, 1e-6);
+    // 가운데 정렬 후 바닥을 MODEL_FLOOR (그림자 위치)에 둔다
+    const offset = new THREE.Vector3(-center.x * scale, -box.min.y * scale + MODEL_FLOOR, -center.z * scale);
     return { object, scale, offset };
   }, [scene]);
   return <primitive object={object} scale={scale} position={offset} />;
@@ -353,7 +355,7 @@ export const Bouquet3D = forwardRef<Bouquet3DHandle, Props>(function Bouquet3D(
         ) : (
           <Scene selection={selection} wrapId={wrapId} />
         )}
-        <ContactShadows position={[0, -1.2, 0]} opacity={0.28} scale={4} blur={2.6} far={2} />
+        <ContactShadows position={[0, modelUrl ? MODEL_FLOOR : -1.2, 0]} opacity={0.3} scale={4} blur={2.6} far={2} />
         <OrbitControls
           enabled={interactive}
           enablePan={false}

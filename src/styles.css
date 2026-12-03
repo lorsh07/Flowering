@@ -183,7 +183,8 @@ img { display: block; max-width: 100%; }
 .viewer-wrap { position: relative; margin: 0 -18px; height: 420px; background: radial-gradient(ellipse at 50% 35%, #fdf6f7 0%, #f6ebec 45%, #efe9df 100%); }
 .viewer { position: absolute; inset: 0; touch-action: none; }
 .viewer-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--wine); background: rgba(255, 255, 255, 0.8); padding: 5px 12px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
-.viewer-size { position: absolute; top: 12px; left: 18px; font-size: 12px; font-weight: 700; color: var(--ink-2); background: rgba(255, 255, 255, 0.8); padding: 5px 10px; border-radius: 999px; pointer-events: none; }
+.viewer-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 13px; font-weight: 600; color: var(--ink-2); background: rgba(255, 255, 255, 0.85); padding: 8px 14px; border-radius: 999px; pointer-events: none; }
+.viewer-size { position: absolute; bottom: 46px; left: 18px; font-size: 12px; font-weight: 700; color: var(--ink-2); background: rgba(255, 255, 255, 0.8); padding: 5px 10px; border-radius: 999px; pointer-events: none; }
 .view-toggle { position: absolute; top: 10px; right: 14px; display: flex; background: rgba(255, 255, 255, 0.85); border-radius: 999px; padding: 3px; }
 .view-toggle button { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; color: var(--ink-2); }
 .view-toggle button.on { background: var(--wine); color: #fff; }
