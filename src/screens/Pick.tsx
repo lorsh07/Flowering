@@ -87,6 +87,8 @@ export function Pick() {
     <main className="screen pick">
       <TopBar title="꽃 고르기" step="1 / 3" back="/" />
 
+      <div className="pick-layout">
+      <aside className="pick-side">
       <section className="context-panel">
         <div className="chip-row" role="radiogroup" aria-label="상황">
           {OCCASIONS.map((o) => (
@@ -154,6 +156,9 @@ export function Pick() {
         onRefresh={() => setNonce((n) => n + 1)}
       />
 
+      </aside>
+
+      <div className="pick-main">
       <div className="chip-row filters">
         {FILTERS.map((f) => (
           <button key={f.id} className={`chip small ${filter === f.id ? "dark" : ""}`} onClick={() => setFilter(f.id)}>
@@ -194,6 +199,9 @@ export function Pick() {
             </article>
           );
         })}
+      </div>
+
+      </div>
       </div>
 
       <div className="bottom-bar">

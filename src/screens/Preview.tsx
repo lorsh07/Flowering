@@ -46,6 +46,7 @@ export default function Preview() {
         }
       />
 
+      <div className="preview-layout">
       <div className="viewer-wrap">
         <Bouquet3D
           ref={viewer}
@@ -70,6 +71,7 @@ export default function Preview() {
         <span className="viewer-size">{summary.size} · {SIZE_LABEL[summary.size]}</span>
       </div>
 
+      <div className="preview-side">
       <section className="panel">
         <h2 className="section-title">담은 꽃</h2>
         <div className="mini-lines">
@@ -113,6 +115,7 @@ export default function Preview() {
         />
       </section>
 
+
       <div className="bottom-bar">
         <div className="bottom-info">
           <strong>{won(summary.totalPrice)}</strong>
@@ -127,6 +130,9 @@ export default function Preview() {
           </button>
         </div>
       </div>
+      </div>
+      </div>
+
     </main>
   );
 }

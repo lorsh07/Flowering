@@ -28,6 +28,7 @@ export function Home() {
         <span className="brand-sub">꽃다발 시뮬레이터</span>
       </header>
 
+      <div className="home-top">
       <section className="hero">
         <p className="eyebrow">꽃을 몰라도,</p>
         <h1>건네는 순간을<br />미리 본다</h1>
@@ -42,7 +43,7 @@ export function Home() {
         )}
       </section>
 
-      <section>
+      <section className="home-occasions">
         <h2 className="section-title">어떤 날인가요?</h2>
         <div className="occasion-grid">
           {OCCASIONS.map((o) => (
@@ -53,6 +54,7 @@ export function Home() {
           ))}
         </div>
       </section>
+      </div>
 
       <section>
         <div className="section-head">

@@ -103,6 +103,7 @@ export function CardScreen() {
         }
       />
 
+      <div className="card-layout">
       <article className="order-card">
         <div className="order-photo">{b.snapshot ? <img src={b.snapshot} alt={`${b.name} 3D 미리보기`} /> : <span>💐</span>}</div>
         <div className="order-body">
@@ -202,6 +203,8 @@ export function CardScreen() {
             같은 구성으로 새로
           </button>
         </div>
+      </div>
+
       </div>
 
       {florist && (
