@@ -1,9 +1,10 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
-import { Component, Suspense, forwardRef, useEffect, useImperativeHandle, useMemo, useRef, type ReactNode } from "react";
+import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { Suspense, forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { FLOWER_MAP, WRAP_MAP, type Flower, type Selection } from "../../shared/catalog";
+import { modelSpecFor, FlowerPart } from "./flowerModels";
 import { FlowerHead, StemSeg, leafMat, paperMat, petalGeometry, rng, shade, sheetGeometry, solidMat } from "./flora";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -21,6 +22,10 @@ interface Stem {
 
 /** 줄기가 모이는 묶음 지점 */
 const BIND = new THREE.Vector3(0, -0.5, 0);
+/** 크기 1인 꽃(장미 기준)의 머리 지름 */
+const HEAD_DIAMETER = 0.3;
+/** 줄기째 부품(리시안셔스·안개꽃·그린)의 길이 */
+const STEM_PART_LENGTH = 0.62;
 
 function layout(selection: Selection): { stems: Stem[]; radius: number; top: number; rimY: number } {
   const items: Flower[] = [];
@@ -163,12 +168,38 @@ function Scene({ selection, wrapId }: { selection: Selection; wrapId: string }) 
         // 줄기: 꽃 → 묶음 지점 → 포장지 아래로 살짝 나옴
         const d = BIND.clone().sub(s.head).normalize();
         const below = BIND.clone().add(new THREE.Vector3(d.x * 0.25, d.y, d.z * 0.25).multiplyScalar(0.62));
+        const spec = modelSpecFor(s.flower);
+        if (spec?.kind === "stem") {
+          // 줄기째 부품: 꽃 끝이 꽃 위치에 오도록 놓고, 아래쪽 줄기는 포장지 안으로 들어가게 한다
+          const dir = s.head.clone().sub(BIND).normalize();
+          const len = STEM_PART_LENGTH * (spec.scale ?? 1);
+          const base = s.head.clone().addScaledVector(dir, -len * 0.82);
+          const q = new THREE.Quaternion().setFromUnitVectors(UP, dir);
+          q.multiply(new THREE.Quaternion().setFromAxisAngle(UP, (s.seed % 628) / 100));
+          return (
+            <group key={s.key}>
+              <StemSeg from={below} to={BIND} r={0.0065} color="#6E9152" />
+              <StemSeg from={BIND} to={base} r={0.0055} color="#5C8445" />
+              <group position={base} quaternion={q} scale={len}>
+                <FlowerPart spec={spec} />
+              </group>
+            </group>
+          );
+        }
         return (
           <group key={s.key}>
             <StemSeg from={BIND} to={s.head} r={0.006} color={s.flower.role === "green" ? shade(s.flower.hex, -0.1) : "#5C8445"} />
             <StemSeg from={below} to={BIND} r={0.0065} color="#6E9152" />
             <group position={s.head} quaternion={s.quat}>
-              <FlowerHead flower={s.flower} seed={s.seed} />
+              {spec ? (
+                <group position={[0, -0.03, 0]} scale={s.flower.size * HEAD_DIAMETER * (spec.scale ?? 1)}>
+                  <FlowerPart spec={spec} />
+                </group>
+              ) : (
+                <group scale={0.62}>
+                  <FlowerHead flower={s.flower} seed={s.seed} />
+                </group>
+              )}
             </group>
           </group>
         );
@@ -234,44 +265,6 @@ function Lighting() {
 // 외부 3D 모델 (Meshy 등에서 만든 GLB)
 // ─────────────────────────────────────────────────────────────
 
-const MODEL_FLOOR = -0.66;
-
-/** 모델 높이를 맞추고 바닥을 그림자 위치에 맞춘다 */
-function ModelAsset({ url }: { url: string }) {
-  const { scene } = useGLTF(url);
-  const { object, scale, offset } = useMemo(() => {
-    const object = scene.clone(true);
-    object.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) {
-        o.castShadow = true;
-        o.receiveShadow = true;
-      }
-    });
-    const box = new THREE.Box3().setFromObject(object);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    const scale = 1.5 / Math.max(size.y, size.x, size.z, 1e-6);
-    // 가운데 정렬 후 바닥을 MODEL_FLOOR (그림자 위치)에 둔다
-    const offset = new THREE.Vector3(-center.x * scale, -box.min.y * scale + MODEL_FLOOR, -center.z * scale);
-    return { object, scale, offset };
-  }, [scene]);
-  return <primitive object={object} scale={scale} position={offset} />;
-}
-
-class ModelBoundary extends Component<{ fallback: ReactNode; onError: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch(err: unknown) {
-    console.warn("[Bouquet3D] 3D 모델을 불러오지 못해 기본 꽃다발로 대신 보여줍니다.", err);
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
 function CaptureBridge({ onGl }: { onGl: (gl: THREE.WebGLRenderer, render: () => void) => void }) {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
@@ -288,17 +281,13 @@ export interface Bouquet3DHandle {
 interface Props {
   selection: Selection;
   wrapId: string;
-  /** 지정하면 절차적 꽃다발 대신 이 GLB 모델을 보여준다 */
-  modelUrl?: string | null;
-  /** 모델 로딩 실패 시 호출 */
-  onModelError?: () => void;
   autoRotate?: boolean;
   interactive?: boolean;
   className?: string;
 }
 
 export const Bouquet3D = forwardRef<Bouquet3DHandle, Props>(function Bouquet3D(
-  { selection, wrapId, modelUrl, onModelError, autoRotate = false, interactive = true, className },
+  { selection, wrapId, autoRotate = false, interactive = true, className },
   ref,
 ) {
   const glRef = useRef<{ gl: THREE.WebGLRenderer; render: () => void } | null>(null);
@@ -346,16 +335,10 @@ export const Bouquet3D = forwardRef<Bouquet3DHandle, Props>(function Bouquet3D(
           <orthographicCamera attach="shadow-camera" args={[-1.5, 1.5, 1.5, -1.5, 0.1, 12]} />
         </directionalLight>
         <directionalLight position={[-3, 1.2, -2]} intensity={0.5} color="#FFE6EC" />
-        {modelUrl ? (
-          <ModelBoundary key={modelUrl} fallback={<Scene selection={selection} wrapId={wrapId} />} onError={() => onModelError?.()}>
-            <Suspense fallback={null}>
-              <ModelAsset url={modelUrl} />
-            </Suspense>
-          </ModelBoundary>
-        ) : (
+        <Suspense fallback={null}>
           <Scene selection={selection} wrapId={wrapId} />
-        )}
-        <ContactShadows position={[0, modelUrl ? MODEL_FLOOR : -1.2, 0]} opacity={0.3} scale={4} blur={2.6} far={2} />
+        </Suspense>
+        <ContactShadows position={[0, -1.2, 0]} opacity={0.3} scale={4} blur={2.6} far={2} />
         <OrbitControls
           enabled={interactive}
           enablePan={false}
