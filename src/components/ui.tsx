@@ -25,11 +25,15 @@ export function Stepper({ value, onChange, min = 0 }: { value: number; onChange:
   return (
     <div className="stepper" onClick={(e) => e.stopPropagation()}>
       <button aria-label="빼기" disabled={value <= min} onClick={() => onChange(value - 1)}>
-        −
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+          <path d="M2 7h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
       </button>
       <span>{value}</span>
       <button aria-label="더하기" onClick={() => onChange(value + 1)}>
-        +
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+          <path d="M2 7h10M7 2v10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
       </button>
     </div>
   );

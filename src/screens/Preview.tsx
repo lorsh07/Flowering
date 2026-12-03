@@ -116,7 +116,7 @@ export default function Preview() {
       <div className="bottom-bar">
         <div className="bottom-info">
           <strong>{won(summary.totalPrice)}</strong>
-          <span className="muted small">꽃 {won(summary.flowerPrice)} + 포장 {won(summary.wrapPrice)}</span>
+          <span className="muted small">포장 포함 · {summary.totalStems}송이</span>
         </div>
         <div className="bottom-actions">
           <button className="btn outline" onClick={() => nav("/pick")}>

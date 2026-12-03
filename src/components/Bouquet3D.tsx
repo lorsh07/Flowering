@@ -322,8 +322,8 @@ export const Bouquet3D = forwardRef<Bouquet3DHandle, Props>(function Bouquet3D(
       const ctx = out.getContext("2d");
       if (!ctx) return null;
       const grad = ctx.createLinearGradient(0, 0, 0, out.height);
-      grad.addColorStop(0, "#FBF3F4");
-      grad.addColorStop(1, "#F1ECE3");
+      grad.addColorStop(0, "#FFFFFF");
+      grad.addColorStop(1, "#F2F2F6");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, out.width, out.height);
       ctx.drawImage(src, 0, 0, out.width, out.height);

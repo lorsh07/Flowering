@@ -29,7 +29,7 @@ export async function renderCardImage(b: SavedBouquet): Promise<Blob> {
   c.height = H;
   const ctx = c.getContext("2d")!;
 
-  ctx.fillStyle = "#F6F4EF";
+  ctx.fillStyle = "#F5F5F7";
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#FFFFFF";
   roundRect(ctx, 48, 48, W - 96, H - 96, 40);
@@ -56,12 +56,12 @@ export async function renderCardImage(b: SavedBouquet): Promise<Blob> {
   ctx.font = `600 28px ${FONT}`;
   ctx.fillText(`꽃다발 구성표 · ${occasionLabel(b.context.occasion)}${b.context.recipient ? ` · ${b.context.recipient}님께` : ""}`, 96, y);
   y += 64;
-  ctx.fillStyle = "#1F2420";
+  ctx.fillStyle = "#1D1D1F";
   ctx.font = `800 52px ${FONT}`;
   ctx.fillText(b.name, 96, y);
   y += 60;
 
-  ctx.strokeStyle = "#ECE7DD";
+  ctx.strokeStyle = "#E8E8ED";
   ctx.lineWidth = 2;
   for (const l of s.lines) {
     ctx.beginPath();
@@ -74,14 +74,14 @@ export async function renderCardImage(b: SavedBouquet): Promise<Blob> {
     ctx.fill();
     ctx.strokeStyle = "rgba(0,0,0,0.12)";
     ctx.stroke();
-    ctx.strokeStyle = "#ECE7DD";
-    ctx.fillStyle = "#1F2420";
+    ctx.strokeStyle = "#E8E8ED";
+    ctx.fillStyle = "#1D1D1F";
     ctx.font = `700 34px ${FONT}`;
     ctx.fillText(l.flower.name, 150, y + rowH / 2 + 12);
-    ctx.fillStyle = "#8A8579";
+    ctx.fillStyle = "#86868B";
     ctx.font = `500 26px ${FONT}`;
     ctx.fillText(`${ROLE_LABEL[l.flower.role]} · ${l.flower.colorName}`, 430, y + rowH / 2 + 10);
-    ctx.fillStyle = "#1F2420";
+    ctx.fillStyle = "#1D1D1F";
     ctx.font = `800 36px ${FONT}`;
     ctx.textAlign = "right";
     ctx.fillText(`${l.qty}송이`, W - 96, y + rowH / 2 + 12);
@@ -94,19 +94,19 @@ export async function renderCardImage(b: SavedBouquet): Promise<Blob> {
   ctx.stroke();
   y += 60;
 
-  ctx.fillStyle = "#4A4740";
+  ctx.fillStyle = "#424245";
   ctx.font = `600 30px ${FONT}`;
   ctx.fillText(`포장지  ${WRAP_MAP[b.wrapId]?.name ?? "-"}`, 96, y);
   ctx.fillText(`총 ${s.totalStems}송이`, 96, y + 52);
   ctx.textAlign = "right";
-  ctx.fillStyle = "#3E5C45";
+  ctx.fillStyle = "#1D1D1F";
   ctx.font = `800 44px ${FONT}`;
   ctx.fillText(`예상 ${won(s.totalPrice)}`, W - 96, y + 40);
   ctx.textAlign = "left";
   y += 110;
 
   if (b.message) {
-    ctx.fillStyle = "#FBF1F3";
+    ctx.fillStyle = "rgba(168,69,94,0.1)";
     roundRect(ctx, 96, y, W - 192, 110, 22);
     ctx.fill();
     ctx.fillStyle = "#A8455E";
@@ -115,7 +115,7 @@ export async function renderCardImage(b: SavedBouquet): Promise<Blob> {
     y += 140;
   }
 
-  ctx.fillStyle = "#B1AC9F";
+  ctx.fillStyle = "#86868B";
   ctx.font = `500 24px ${FONT}`;
   ctx.fillText("Flowering · 꽃을 몰라도, 건네는 순간을 미리 본다", 96, H - 90);
 
