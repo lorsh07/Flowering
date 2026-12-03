@@ -1,0 +1,20 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Render 대시보드에서 New → Blueprint 로 이 저장소를 고르면 아래 설정으로 웹 서비스가 만들어진다.
+services:
+  - type: web
+    name: flowering
+    runtime: node
+    plan: free
+    branch: main
+    autoDeploy: true
+    # 빌드에 typescript·vite(개발용 패키지)가 필요하므로 함께 설치한다
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Claude AI 코칭용 키. 비워 두면 기본(규칙 기반) 코칭으로 동작한다.
+      # 값은 저장소에 넣지 말고 Render 대시보드에서 입력한다.
+      - key: ANTHROPIC_API_KEY
+        sync: false
